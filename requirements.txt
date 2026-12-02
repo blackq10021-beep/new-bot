@@ -7,3 +7,7 @@ user-agent
 urllib3
 PySocks
 aiohttp-socks
+platform 
+shutil
+socket 
+sys
