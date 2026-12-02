@@ -27,7 +27,7 @@ import platform, shutil, socket, sys
 
 API_ID = 24514467
 API_HASH = '5a8c3d38c4d89b672062c5ff015380c7'
-BOT_TOKEN = '8973251847:AAFRCUTKpof0LX8w9q261ilwgmtmmYZhKIg'
+BOT_TOKEN = '9039553975:AAF67ogg6JOmK02UoRf31Mvb-FdT6mLJa6w'
 ADMIN_ID = [8396573812]
 
 BOT_NAME = "BOT bLaCk"
@@ -36,7 +36,7 @@ DEV_HANDLE = "@E3_BC"
 CHANNEL_LINK = "https://t.me/bLaCk_Channel"
 SUPPORT_LINK = "https://t.me/E3_BC"
 
-CHECKER_API_URL = 'https://hiajsjw-d450cb6e9eb8.herokuapp.com/shopify'
+CHECKER_API_URL = 'https://afuonax-757112f9aa0f.herokuapp.com/shopify'
 
 GATEWAYS_STATUS_FILE = "gateways_status.json"
 
