@@ -84,7 +84,7 @@ LIMITS_FILE = "limits.json"
 USER_LIMITS_FILE = "user_limits.json"
 FILTER_CACHE_FILE = "bin_cache.json"
 USER_PROXY_DIR = "user_proxies"
-
+BOT_START_TIME = time.time()
 os.makedirs(USER_PROXY_DIR, exist_ok=True)
 
 SITES_FILE = "sites.txt"
@@ -2689,6 +2689,215 @@ def workers_text():
         f"━━━━━━━━━━━━━━━━━━━━━━━━\n"
         f"👇 𝐂𝐡𝐨𝐨𝐬𝐞 𝐧𝐞𝐰 𝐯𝐚𝐥𝐮𝐞:"
     )
+
+
+# ═══════════════════════════════════════════════════════════════
+#              🖥️ /bot — SERVER REPORT (ADMIN ONLY)
+# ═══════════════════════════════════════════════════════════════
+
+def _fmt_bytes(n):
+    try:
+        n = float(n)
+    except Exception:
+        return "N/A"
+    for unit in ["B", "KB", "MB", "GB", "TB", "PB"]:
+        if abs(n) < 1024.0:
+            return f"{n:,.2f} {unit}"
+        n /= 1024.0
+    return f"{n:,.2f} EB"
+
+
+def _fmt_uptime(seconds):
+    try:
+        seconds = int(seconds)
+    except Exception:
+        return "N/A"
+    days, rem = divmod(seconds, 86400)
+    hours, rem = divmod(rem, 3600)
+    minutes, secs = divmod(rem, 60)
+    parts = []
+    if days:
+        parts.append(f"{days}d")
+    if hours or days:
+        parts.append(f"{hours}h")
+    if minutes or hours or days:
+        parts.append(f"{minutes}m")
+    parts.append(f"{secs}s")
+    return " ".join(parts)
+
+
+def _read_proc_meminfo():
+    """قراءة /proc/meminfo على Linux (Railway)"""
+    try:
+        info = {}
+        with open("/proc/meminfo", "r") as f:
+            for line in f:
+                parts = line.split(":")
+                if len(parts) == 2:
+                    key = parts[0].strip()
+                    val = parts[1].strip().split()
+                    if val:
+                        try:
+                            info[key] = int(val[0]) * 1024  # kB -> bytes
+                        except ValueError:
+                            pass
+        return info
+    except Exception:
+        return {}
+
+
+def _read_proc_netdev():
+    """قراءة بيانات الشبكة من /proc/net/dev"""
+    try:
+        rx_total = 0
+        tx_total = 0
+        with open("/proc/net/dev", "r") as f:
+            for line in f:
+                if ":" not in line:
+                    continue
+                iface, stats = line.split(":", 1)
+                if iface.strip() in ("lo",):
+                    continue
+                fields = stats.split()
+                if len(fields) >= 9:
+                    rx_total += int(fields[0])
+                    tx_total += int(fields[8])
+        return rx_total, tx_total
+    except Exception:
+        return None, None
+
+
+def _read_loadavg():
+    try:
+        la = os.getloadavg()
+        return la[0], la[1], la[2]
+    except Exception:
+        return None, None, None
+
+
+def _read_uptime_seconds():
+    try:
+        with open("/proc/uptime", "r") as f:
+            return float(f.read().split()[0])
+    except Exception:
+        return None
+
+
+def _cpu_info():
+    """عدد الأنوية + الموديل إن أمكن"""
+    cores = os.cpu_count() or 0
+    model = None
+    try:
+        with open("/proc/cpuinfo", "r") as f:
+            for line in f:
+                if line.lower().startswith("model name"):
+                    model = line.split(":", 1)[1].strip()
+                    break
+    except Exception:
+        pass
+    return cores, model
+
+
+def build_server_report():
+    """بناء تقرير احترافي عن السيرفر — Railway/Linux"""
+    lines = []
+    lines.append("🖥️ <b>𝐒𝐄𝐑𝐕𝐄𝐑 𝐑𝐄𝐏𝐎𝐑𝐓</b>")
+    lines.append("━━━━━━━━━━━━━━━━━━━━━━━━")
+
+    # ── 1) SYSTEM ──────────────────────────────
+    lines.append("📦 <b>𝐒𝐘𝐒𝐓𝐄𝐌</b>")
+    os_name = platform.system() or "N/A"
+    os_release = platform.release() or "N/A"
+    os_version = platform.version() or "N/A"
+    arch = platform.machine() or "N/A"
+    hostname = socket.gethostname() or "N/A"
+    lines.append(f"├ 🐧 OS: <code>{escape(os_name)} {escape(os_release)}</code>")
+    lines.append(f"├ 🏗️ Arch: <code>{escape(arch)}</code>")
+    lines.append(f"├ 🏷️ Hostname: <code>{escape(hostname)}</code>")
+    lines.append(f"└ 🐍 Python: <code>{escape(platform.python_version())}</code>")
+    lines.append("")
+
+    # ── 2) CPU ─────────────────────────────────
+    lines.append("⚙️ <b>𝐂𝐏𝐔</b>")
+    cores, model = _cpu_info()
+    l1, l5, l15 = _read_loadavg()
+    lines.append(f"├ 🧠 Cores: <code>{cores if cores else 'N/A'}</code>")
+    if model:
+        lines.append(f"├ 🔩 Model: <code>{escape(model)}</code>")
+    if l1 is not None:
+        lines.append(f"├ 📊 Load 1m: <code>{l1:.2f}</code>")
+        lines.append(f"├ 📊 Load 5m: <code>{l5:.2f}</code>")
+        lines.append(f"└ 📊 Load 15m: <code>{l15:.2f}</code>")
+    else:
+        lines.append("└ 📊 Load: <code>N/A</code>")
+    lines.append("")
+
+    # ── 3) RAM ─────────────────────────────────
+    lines.append("🧠 <b>𝐑𝐀𝐌</b>")
+    mem = _read_proc_meminfo()
+    if mem:
+        total = mem.get("MemTotal", 0)
+        avail = mem.get("MemAvailable", mem.get("MemFree", 0))
+        used = max(total - avail, 0)
+        pct = (used / total * 100) if total else 0
+        lines.append(f"├ 📦 Total: <code>{_fmt_bytes(total)}</code>")
+        lines.append(f"├ 🔥 Used : <code>{_fmt_bytes(used)}</code> ({pct:.1f}%)")
+        lines.append(f"└ 💚 Free : <code>{_fmt_bytes(avail)}</code>")
+    else:
+        lines.append("└ <code>N/A</code>")
+    lines.append("")
+
+    # ── 4) DISK ────────────────────────────────
+    lines.append("💾 <b>𝐃𝐈𝐒𝐊</b>")
+    try:
+        du = shutil.disk_usage("/")
+        pct = (du.used / du.total * 100) if du.total else 0
+        lines.append(f"├ 📦 Total: <code>{_fmt_bytes(du.total)}</code>")
+        lines.append(f"├ 🔥 Used : <code>{_fmt_bytes(du.used)}</code> ({pct:.1f}%)")
+        lines.append(f"└ 💚 Free : <code>{_fmt_bytes(du.free)}</code>")
+    except Exception:
+        lines.append("└ <code>N/A</code>")
+    lines.append("")
+
+    # ── 5) UPTIME ──────────────────────────────
+    lines.append("⏱️ <b>𝐔𝐏𝐓𝐈𝐌𝐄</b>")
+    sys_up = _read_uptime_seconds()
+    if sys_up is not None:
+        lines.append(f"├ 🖥️ Server: <code>{_fmt_uptime(sys_up)}</code>")
+    else:
+        lines.append("├ 🖥️ Server: <code>N/A</code>")
+    bot_up = time.time() - BOT_START_TIME
+    lines.append(f"└ 🤖 Bot   : <code>{_fmt_uptime(bot_up)}</code>")
+    lines.append("")
+
+    # ── 6) NETWORK ─────────────────────────────
+    lines.append("🌐 <b>𝐍𝐄𝐓𝐖𝐎𝐑𝐊</b>")
+    rx, tx = _read_proc_netdev()
+    if rx is not None:
+        lines.append(f"├ 📥 Received: <code>{_fmt_bytes(rx)}</code>")
+        lines.append(f"└ 📤 Sent    : <code>{_fmt_bytes(tx)}</code>")
+    else:
+        lines.append("├ 📥 Received: <code>N/A</code>")
+        lines.append("└ 📤 Sent    : <code>N/A</code>")
+
+    return "\n".join(lines)
+
+
+@bot.on(events.NewMessage(pattern=r'^/bot$'))
+async def bot_report_handler(event):
+    user_id = event.sender_id
+
+    # حماية: صاحب البوت فقط
+    if user_id not in ADMIN_ID:
+        return
+
+    try:
+        report = build_server_report()
+        await event.reply(premium_emoji(report), parse_mode='html', link_preview=False)
+    except Exception as e:
+        logger.error(f"[/bot] error: {e}")
+        await event.reply(premium_emoji("⚠️ <b>Failed to build report.</b>"), parse_mode='html')
+
     
 # ═══════════════════════════════════════════════════════════════
 #              ⚡ STRIPE AUTH (/st1 /mst)
