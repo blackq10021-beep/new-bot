@@ -13,37 +13,13 @@ import aiohttp
 import random
 import time
 import re
-import trading gmport uuid
+import uuid
 import base64
-from datetime import datetime, tthreadintaconcurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+from concurrent.futures import ThreadPoolExecutor
 import threading
-from user_agent import generate_user_agen
+from user_agent import generate_user_agent
 import platform, shutil, socket, sys
-
-import urllib3
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
-import logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
-
-try:
-    import socks as pysocks_lib
-    HAS_SOCKS = True
-except ImportError:
-    HAS_SOCKS = False
-    logger.warning("⚠️ pysocks not installed")
-
-try:
-    import aiohttp_socks
-    AIOHTTP_SOCKS_AVAILABLE = True
-except ImportError:
-    AIOHTTP_SOCKS_AVAILABLE = False
-    logger.warning("⚠️ aiohttp-socks not installed")
-
 
 # ═══════════════════════════════════════════════════════════════
 #                    ⚙️ CONFIG
