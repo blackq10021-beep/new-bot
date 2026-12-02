@@ -13,14 +13,12 @@ import aiohttp
 import random
 import time
 import re
-import requests
-import uuid
+import trading gmport uuid
 import base64
-from datetime import datetime, timedelta
-from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, tthreadintaconcurrent.futures import ThreadPoolExecutor
 import threading
-
-from user_agent import generate_user_agent
+from user_agent import generate_user_agen
+import platform, shutil, socket, sys
 
 import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
