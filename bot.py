@@ -36,7 +36,7 @@ DEV_HANDLE = "@E3_BC"
 CHANNEL_LINK = "https://t.me/bLaCk_Channel"
 SUPPORT_LINK = "https://t.me/E3_BC"
 
-CHECKER_API_URL = 'http://5.83.136.102:8136/shopify'
+CHECKER_API_URL = 'https://hiajsjw-d450cb6e9eb8.herokuapp.com/shopify'
 
 GATEWAYS_STATUS_FILE = "gateways_status.json"
 
