@@ -1,0 +1,9 @@
+beautifulsoup4
+telethon
+aiofiles
+aiohttp
+requests
+user-agent
+urllib3
+PySocks
+aiohttp-socks
