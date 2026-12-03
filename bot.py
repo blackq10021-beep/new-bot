@@ -65,7 +65,11 @@ SUPPORT_LINK = "https://t.me/E3_BC"
 # ═══ MULTI SHOPIFY CHECKER APIs ═══
 # ضيف أي APIs عندك هنا (URL كامل بدون query string)
 CHECKER_APIS = [
-    'http://72.61.18.119:7009/shopify', 
+    'http://72.61.18.119:7009/shopify',
+    'https://afuonax-757112f9aa0f.herokuapp.com/shopify',
+    'https://afuonaxx-28cb349a6ebb.herokuapp.com/shopify',
+    'https://afuona-2e2060d202b7.herokuapp.com/shopify',
+    'https://afunx-0cece6049c30.herokuapp.com/shopify', 
 ]
 
 # مفتاح كل API (لو مختلف) — يقابل كل عنصر في القائمة فوق
