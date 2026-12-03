@@ -53,7 +53,7 @@ except ImportError:
 
 API_ID = 24514467
 API_HASH = '5a8c3d38c4d89b672062c5ff015380c7'
-BOT_TOKEN = '9039553975:AAF67ogg6JOmK02UoRf31Mvb-FdT6mLJa6w'
+BOT_TOKEN = '9158476851:AAHu7sV2BZdsN6Z-oGJ2SjVyQMr6giu6fIA'
 ADMIN_ID = [8396573812]
 
 BOT_NAME = "BOT bLaCk"
@@ -68,6 +68,7 @@ CHECKER_APIS = [
     'https://afuonax-757112f9aa0f.herokuapp.com/shopify',
     'https://afuonaxx-28cb349a6ebb.herokuapp.com/shopify',
     'https://afuona-2e2060d202b7.herokuapp.com/shopify',
+    'https://afunx-0cece6049c30.herokuapp.com/shopify', 
 ]
 
 # مفتاح كل API (لو مختلف) — يقابل كل عنصر في القائمة فوق
